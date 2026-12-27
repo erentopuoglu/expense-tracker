@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Expense tracker</title>
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/static/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" type="module"></script>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Expense tracker</h1>
+      <nav aria-label="Actions">
+        <a href="#rules" data-needs-data hidden>Rules</a>
+        <a id="export" href="/api/export.csv" data-needs-data hidden>Export month</a>
+        <button type="button" class="primary" data-open-import>Import statement</button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="empty" class="empty" hidden>
+        <h2>Where did the money go?</h2>
+        <p>
+          Import a CSV from your bank. Columns, dates and decimal commas are recognised for you, and
+          everything stays in a database file on this computer.
+        </p>
+        <div class="actions">
+          <button type="button" class="primary" data-open-import>Import statement</button>
+          <button type="button" id="load-sample">Try with sample data</button>
+        </div>
+      </section>
+
+      <div id="report" hidden>
+        <section class="overview" aria-labelledby="month-name">
+          <div class="headline">
+            <h2 id="month-name"></h2>
+            <p id="month-spending" class="figure"></p>
+            <p id="month-change" class="change"></p>
+            <dl id="month-facts" class="facts"></dl>
+          </div>
+          <figure class="history">
+            <figcaption>Spending by month <span>Select a month to open it</span></figcaption>
+            <div id="chart" class="chart"></div>
+            <details>
+              <summary>Show as table</summary>
+              <table id="chart-table"></table>
+            </details>
+          </figure>
+        </section>
+
+        <div class="detail">
+          <section class="categories" aria-labelledby="categories-title">
+            <h2 id="categories-title">Categories</h2>
+            <ul id="categories"></ul>
+          </section>
+
+          <section class="ledger" aria-labelledby="ledger-title">
+            <div class="ledger-head">
+              <h2 id="ledger-title">Transactions</h2>
+              <button type="button" id="clear-filter" class="link" hidden></button>
+              <input id="search" type="search" placeholder="Search this month" aria-label="Search this month" maxlength="100" />
+            </div>
+            <ol id="transactions"></ol>
+            <button type="button" id="more" hidden>Show more</button>
+          </section>
+        </div>
+
+        <section id="rules" class="rules" aria-labelledby="rules-title">
+          <div>
+            <h2 id="rules-title">Rules</h2>
+            <p>
+              Your rules run before the built-in ones, and the first match wins. Categories you set by
+              hand are never overwritten.
+            </p>
+            <form id="rule-form">
+              <label>When the description has <input name="pattern" required maxlength="100" placeholder="e.g. özkan ltd" autocomplete="off" /></label>
+              <label>as
+                <select name="match">
+                  <option value="word">a whole word</option>
+                  <option value="contains">any part of a word</option>
+                </select>
+              </label>
+              <label>for
+                <select name="direction">
+                  <option value="any">money in or out</option>
+                  <option value="out">money out</option>
+                  <option value="in">money in</option>
+                </select>
+              </label>
+              <label>file it under <select name="category" data-categories></select></label>
+              <button type="submit" class="primary">Add rule</button>
+            </form>
+          </div>
+          <div>
+            <h3>Your rules</h3>
+            <ul id="user-rules" class="rule-list"></ul>
+            <details>
+              <summary id="default-rules-title"></summary>
+              <ul id="default-rules" class="rule-list"></ul>
+            </details>
+            <h3>Imported files</h3>
+            <ul id="imports" class="rule-list"></ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="import-dialog" aria-labelledby="import-title">
+      <form id="import-form">
+        <h2 id="import-title">Import statement</h2>
+        <label class="file">CSV file, up to 5 MB <input type="file" name="file" accept=".csv,.txt,text/csv" required /></label>
+        <div class="options">
+          <label>Date order
+            <select name="date_order">
+              <option value="auto">Detect</option>
+              <option value="dmy">Day first</option>
+              <option value="mdy">Month first</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" name="invert" value="true" /> Purchases are listed as positive amounts (credit cards)</label>
+        </div>
+        <div id="preview" aria-live="polite"></div>
+        <div class="actions">
+          <button type="submit" class="primary" disabled>Import</button>
+          <button type="button" id="cancel-import">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <p id="status" role="status"></p>
+    <noscript>This app needs JavaScript.</noscript>
+  </body>
+</html>
